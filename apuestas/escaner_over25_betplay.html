@@ -1,0 +1,309 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Over 2.5 · escáner BetPlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f4f6f3;--panel:#fff;--fg:#1b2420;--muted:#5f6c65;--line:#d7ded9;--accent:#1f6f4a;--tab:#e6ece8;
+--win:#1f7a4d;--win-bg:#e2f1e8;--loss:#a33b31;--loss-bg:#f7e2df;--open:#3b5d86;--open-bg:#e3ebf5;--push:#6b6f6d;--push-bg:#eceeed;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#111714;--panel:#18201c;--fg:#e2eae5;--muted:#9aa8a0;--line:#2b3631;--accent:#5fc493;--tab:#202a25;
+--win:#6fd09d;--win-bg:#1c3328;--loss:#ef8a7e;--loss-bg:#3c2220;--open:#8fb3e0;--open-bg:#1d2a3a;--push:#b0b5b2;--push-bg:#262c29;color-scheme:dark}}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14.5px;line-height:1.45;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:18px 12px 48px}
+h1{font-family:var(--display);font-size:2rem;margin:0;letter-spacing:.01em}
+h3{font-family:var(--display);font-size:1.35rem;margin:4px 0 8px}
+.meta{color:var(--muted);margin:.2rem 0 .8rem}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 12px;margin-top:14px}
+.cuenta{font:500 12.5px var(--body);color:var(--muted);margin-left:6px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:6px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th.num,td.num{text-align:right}
+.num{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.liga{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font:500 11.5px var(--mono);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.ch-win{background:var(--win-bg);color:var(--win)}.ch-loss{background:var(--loss-bg);color:var(--loss)}
+.ch-open{background:var(--open-bg);color:var(--open)}.ch-push{background:var(--push-bg);color:var(--push)}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+.vacio{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+.kpis div{border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.kpis span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpis b{font:600 1.15rem var(--mono)}.kpis small{display:block;color:var(--muted);font-family:var(--mono);font-size:11.5px}
+.boton{font:600 15px var(--body);border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:8px;padding:9px 14px;cursor:pointer;margin:4px 6px 4px 0}
+.boton.secundario{background:transparent;color:var(--fg);border-color:var(--line)}
+.boton:disabled{opacity:.5;cursor:default}
+.boton:focus-visible,.mini:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini{font:600 13px var(--body);border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:7px;padding:4px 9px;cursor:pointer;margin-top:4px;white-space:nowrap}
+.mini.hecho{border-color:var(--line);color:var(--muted);cursor:default}
+.mini.quitar{border-color:var(--line);color:var(--muted);padding:2px 7px}
+select,input.goles{font:16px var(--body);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 6px}
+input.goles{width:3.2em;text-align:center;font-family:var(--mono)}
+tr.fuera td{opacity:.55}
+textarea{width:100%;min-height:120px;font:12px var(--mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px;box-sizing:border-box}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.acciones .mini{margin-top:0}
+.reglas{margin:0;padding-left:18px}.reglas li{margin:2px 0}
+</style></head><body><div class="wrap">
+<h1>Over 2.5 · escáner BetPlay</h1>
+<p class="meta">Sistema: <b>local ≤ 1.50</b> y <b>+1.5 goles 1er tiempo ≤ 2.15</b> → Over 2.5 del partido. Filtros fijos: no se tocan durante la prueba.</p>
+
+<section class="pane" id="o25-escaner">
+<h3>1 · Buscar partidos <span class="cuenta" id="o25-ligas-cuenta">11 ligas del video</span></h3>
+<p class="meta">Muestra los partidos con local hasta 1.60. Los que cumplen los 2 filtros salen en verde; el resto sirve como grupo de control si lo anotas. Debajo del Over 2.5 está el % de acierto que necesitas a esa cuota solo para no perder.</p>
+<p><label for="o25-ventana">Partidos de las próximas </label><select id="o25-ventana"><option value="24">24 horas</option><option value="48">48 horas</option><option value="72">72 horas</option><option value="168" selected>7 días</option></select></p>
+<p><button id="o25-escanear" class="boton">🔎 Escanear BetPlay</button></p>
+<p class="meta" id="o25-estado-scan"></p>
+<div><table><thead><tr><th>Partido</th><th class="num">Local</th><th class="num">1T +1.5</th><th class="num">Over 2.5</th></tr></thead><tbody id="o25-filas-scan"><tr><td colspan="4" class="vacio">Toca Escanear.</td></tr></tbody></table></div>
+<p class="meta" id="o25-ligas-detalle"></p>
+</section>
+
+<section class="pane" id="o25-picks">
+<h3>2 · Mis picks <span class="cuenta" id="o25-picks-cuenta"></span></h3>
+<p class="meta">Toca <b>📸 Capturar cierres</b> poco antes de los partidos (puedes repetirlo; cuenta la última antes del pitazo). CLV = cuota tomada ÷ cierre − 1: si sale positivo le ganaste al mercado. Al terminar, escribe los goles totales y toca <b>📋 Copiar terminados</b>; en la hoja Registro, toca la celda A de la primera fila vacía y pega (llena Partido → Casa, columnas A a I).</p>
+<div class="kpis" id="o25-kpis"></div>
+<p><button id="o25-capturar" class="boton">📸 Capturar cierres</button> <button id="o25-copiar" class="boton">📋 Copiar terminados</button></p>
+<p><button id="o25-copiar-todo" class="boton secundario">Copiar todos</button> <button id="o25-exportar" class="boton secundario">⬇️ Exportar</button> <button id="o25-borrar" class="boton secundario">Borrar todo</button></p>
+<p class="meta" id="o25-estado"></p>
+<div id="o25-pegar" hidden><p class="meta">El celular no dejó copiar solo: mantén presionado el texto, selecciona todo y copia.</p><textarea id="o25-tsv" readonly></textarea></div>
+<div><table><thead><tr><th>Partido</th><th class="num">Tomada</th><th class="num">Cierre</th><th class="num">CLV</th></tr></thead><tbody id="o25-filas"></tbody></table></div>
+</section>
+
+<section class="pane">
+<h3>Cómo leerlo</h3>
+<ul class="reglas meta">
+<li>El video promete 74,6% de acierto. Ese % solo gana dinero si la cuota media del Over 2.5 pasa de 1.34 (1 ÷ 0.746).</li>
+<li>En partidos con local ≤ 1.50 y 1T +1.5 ≤ 2.15 el mercado ya espera muchos goles, así que el Over 2.5 suele pagar poco. Mira la línea gris bajo cada cuota.</li>
+<li>Con pocos partidos el % de acierto engaña. El CLV medio te dice antes si hay ventaja: si vas sistemáticamente por debajo del cierre, el sistema no le gana al mercado.</li>
+<li>Las capturas se guardan en este celular. Exporta de vez en cuando como respaldo.</li>
+</ul>
+</section>
+</div>
+<script>
+(function(){
+var KB = 'https://us.offering-api.kambicdn.com/offering/v2018/betplay/';
+var KP = 'lang=es_CO&market=CO&client_id=2&channel_id=1';
+var KEY = 'over25_betplay_v1';
+var MAX_LOCAL = 1.50, MAX_1T = 2.15, VER_HASTA = 1.60;
+var CR_1X2 = 1001159858, CR_TOTAL = 1001159926, CR_TOTAL_1T = 1001159532;
+var LIGAS = [
+  {ruta: 'germany/bundesliga', nombre: 'Alemania'},
+  {ruta: 'netherlands/eredivisie', nombre: 'Holanda'},
+  {ruta: 'belgium/jupiler_pro_league', nombre: 'Bélgica'},
+  {ruta: 'austria/bundesliga', nombre: 'Austria'},
+  {ruta: 'switzerland/super_league', nombre: 'Suiza'},
+  {ruta: 'turkey/super_lig', nombre: 'Turquía'},
+  {ruta: 'usa/mls', nombre: 'MLS'},
+  {ruta: 'norway/eliteserien', nombre: 'Noruega'},
+  {ruta: 'sweden/allsvenskan', nombre: 'Suecia'},
+  {pais: 'estonia', patron: /meistri|premium/i, nombre: 'Estonia'},
+  {pais: 'iceland', patron: /besta|rvalsdeild/i, nombre: 'Islandia'}
+];
+var MEM = null;
+function vacio(){ return {picks: [], scan: null}; }
+function leer(){ if (MEM) return MEM; try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); return d && d.picks ? d : vacio(); } catch(e) { return vacio(); } }
+function guardar(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); MEM = null; return true; } catch(e) { MEM = d; return false; } }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function hora(iso){ return new Date(iso).toLocaleString('es-CO', {weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota'}); }
+function fecha(iso){ return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Bogota'}).format(new Date(iso)); }
+function horaCorta(iso){ return new Date(iso).toLocaleTimeString('es-CO', {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Bogota'}); }
+function f2(x){ return x == null ? '—' : (+x).toFixed(2); }
+function pct(x, signo){ return (signo && x >= 0 ? '+' : '') + (100 * x).toFixed(1) + '%'; }
+async function json(url){ var r = await fetch(url); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+
+async function rutas(){
+  var faltan = LIGAS.filter(function(l){ return !l.ruta; }), out = LIGAS.filter(function(l){ return l.ruta; }).map(function(l){ return {ruta: l.ruta, nombre: l.nombre}; }), fuera = [];
+  if (faltan.length) {
+    try {
+      var g = await json(KB + 'group.json?' + KP), fut = ((g && g.group && g.group.groups) || []).filter(function(x){ return x.termKey === 'football'; })[0];
+      faltan.forEach(function(l){
+        var pais = ((fut && fut.groups) || []).filter(function(x){ return x.termKey === l.pais; })[0];
+        var liga = pais && (pais.groups || []).filter(function(x){ return l.patron.test(x.englishName || '') || l.patron.test(x.name || ''); })[0];
+        if (liga) out.push({ruta: l.pais + '/' + liga.termKey, nombre: l.nombre}); else fuera.push(l.nombre);
+      });
+    } catch(e) { faltan.forEach(function(l){ fuera.push(l.nombre); }); }
+  }
+  return {lista: out, fuera: fuera};
+}
+function cuota1(evento){
+  var bo = evento.betOffers || [];
+  for (var i = 0; i < bo.length; i++) if (bo[i].criterion && bo[i].criterion.id === CR_1X2)
+    for (var j = 0; j < bo[i].outcomes.length; j++) { var o = bo[i].outcomes[j]; if (o.type === 'OT_ONE' && o.odds) return o.odds / 1000; }
+  return null;
+}
+function lineas(betOffers){
+  var r = {};
+  (betOffers || []).forEach(function(b){
+    var c = b.criterion && b.criterion.id; if (c !== CR_TOTAL && c !== CR_TOTAL_1T) return;
+    (b.outcomes || []).forEach(function(o){
+      if (o.type !== 'OT_OVER' || !o.odds || o.status === 'SUSPENDED') return;
+      var x = r[b.eventId] || (r[b.eventId] = {});
+      if (c === CR_TOTAL && o.line === 2500) { x.o25 = o.odds / 1000; x.sel = o.id; }
+      if (c === CR_TOTAL_1T && o.line === 1500) x.h15 = o.odds / 1000;
+    });
+  });
+  return r;
+}
+async function ofertas(ids){
+  var r = {};
+  for (var i = 0; i < ids.length; i += 10) {
+    var d = await json(KB + 'betoffer/event/' + ids.slice(i, i + 10).join(',') + '.json?' + KP + '&type=6&includeParticipants=false');
+    var l = lineas(d && d.betOffers); for (var k in l) r[k] = l[k];
+    ((d && d.events) || []).forEach(function(e){ if (!r[e.id]) r[e.id] = {}; r[e.id].visto = true; });
+  }
+  return r;
+}
+function cumple(cl, h15){ return cl != null && h15 != null && cl <= MAX_LOCAL && h15 <= MAX_1T; }
+
+async function escanear(){
+  var b = $('o25-escanear'); b.disabled = true;
+  try {
+    $('o25-estado-scan').textContent = 'Buscando ligas…';
+    var R = await rutas(), ahora = Date.now(), hasta = ahora + 3600e3 * +$('o25-ventana').value, errores = [], cand = [], porLiga = [];
+    var res = await Promise.all(R.lista.map(function(l){
+      return json(KB + 'listView/football/' + l.ruta + '/all/matches.json?' + KP + '&useCombined=true').then(function(d){ return {l: l, d: d}; }, function(e){ errores.push(l.nombre + ': ' + e.message); return {l: l, d: null}; });
+    }));
+    res.forEach(function(x){
+      var n = 0;
+      ((x.d && x.d.events) || []).forEach(function(e){
+        var ev = e.event, t = Date.parse(ev.start);
+        if (ev.state !== 'NOT_STARTED' || t > hasta || t < ahora) return;
+        n++;
+        var cl = cuota1(e);
+        if (cl != null && cl <= VER_HASTA) cand.push({ev: String(ev.id), ko: ev.start, liga: x.l.nombre, grupo: ev.group, local: ev.homeName, visitante: ev.awayName, cl: cl});
+      });
+      porLiga.push(x.l.nombre + ' ' + n);
+    });
+    $('o25-estado-scan').textContent = 'Leyendo cuotas de goles de ' + cand.length + ' partido(s)…';
+    var L = cand.length ? await ofertas(cand.map(function(c){ return c.ev; })) : {};
+    cand.forEach(function(c){ var x = L[c.ev] || {}; c.h15 = x.h15 == null ? null : x.h15; c.o25 = x.o25 == null ? null : x.o25; c.sel = x.sel || null; c.cumple = cumple(c.cl, c.h15); });
+    cand.sort(function(a, b){ return (b.cumple - a.cumple) || (Date.parse(a.ko) - Date.parse(b.ko)); });
+    var d = leer(); d.scan = {ts: new Date().toISOString(), filas: cand, ligas: porLiga, fuera: R.fuera, errores: errores}; guardar(d);
+    pintarScan();
+  } catch(e) { $('o25-estado-scan').textContent = 'Error: ' + e.message + '. Revisa la conexión e intenta de nuevo.'; }
+  b.disabled = false;
+}
+function pintarScan(){
+  var d = leer(), s = d.scan; if (!s) return;
+  var ya = {}; d.picks.forEach(function(p){ ya[p.ev] = true; });
+  var ok = s.filas.filter(function(c){ return c.cumple; }).length;
+  $('o25-estado-scan').textContent = 'Escaneo de ' + hora(s.ts) + ': ' + s.filas.length + ' partido(s) con local ≤ ' + VER_HASTA.toFixed(2) + ', ' + ok + ' cumplen.' + (s.errores.length ? ' Fallaron: ' + s.errores.join(' · ') : '');
+  $('o25-ligas-detalle').textContent = 'Partidos por liga: ' + s.ligas.join(' · ') + (s.fuera.length ? ' · Sin oferta ahora (fuera de temporada): ' + s.fuera.join(', ') : '');
+  var filas = s.filas.map(function(c, i){
+    var pasado = Date.parse(c.ko) <= Date.now(), motivo = [];
+    if (!c.cumple) { if (c.cl > MAX_LOCAL) motivo.push('local'); if (c.h15 == null) motivo.push('sin 1T'); else if (c.h15 > MAX_1T) motivo.push('1T'); }
+    var chip = c.cumple ? '<span class="chip ch-win">cumple</span>' : '<span class="chip ch-push">no: ' + motivo.join(', ') + '</span>';
+    var boton = ya[c.ev] ? '<button class="mini hecho" disabled>✓ anotado</button>' : (pasado || c.o25 == null ? '' : '<button class="mini" data-i="' + i + '">＋ Anotar</button>');
+    return '<tr' + (pasado ? ' class="fuera"' : '') + '><td><b>' + esc(c.local) + '</b> – ' + esc(c.visitante) + '<div class="liga">' + esc(hora(c.ko)) + ' · ' + esc(c.liga) + '</div><div class="acciones">' + chip + ' ' + boton + '</div></td>' +
+      '<td class="num' + (c.cl <= MAX_LOCAL ? ' pos' : '') + '">' + f2(c.cl) + '</td><td class="num' + (c.h15 != null && c.h15 <= MAX_1T ? ' pos' : '') + '">' + f2(c.h15) + '</td>' +
+      '<td class="num"><b>' + f2(c.o25) + '</b>' + (c.o25 ? '<div class="liga">≥' + (100 / c.o25).toFixed(0) + '%</div>' : '') + '</td></tr>';
+  });
+  $('o25-filas-scan').innerHTML = filas.join('') || '<tr><td colspan="4" class="vacio">No hay partidos con local ≤ ' + VER_HASTA.toFixed(2) + ' en esa ventana.</td></tr>';
+}
+function anotar(i){
+  var d = leer(), c = d.scan && d.scan.filas[i]; if (!c || !c.o25) return;
+  if (d.picks.some(function(p){ return p.ev === c.ev; })) return;
+  d.picks.push({ev: c.ev, sel: c.sel, ko: c.ko, liga: c.liga, grupo: c.grupo, local: c.local, visitante: c.visitante, cl: c.cl, h15: c.h15,
+    cuota: c.o25, cumple: c.cumple, tsAnotado: new Date().toISOString(), cierre: null, movida: false, goles: null, copiado: false});
+  var ok = guardar(d); pintarScan(); pintar();
+  estado('Anotado: ' + c.local + ' – ' + c.visitante + ' · Over 2.5 a ' + f2(c.o25) + (c.cumple ? '' : ' (control: no cumple)') + (ok ? '' : ' · el celular no deja guardar: EXPORTA antes de cerrar'));
+}
+async function capturar(){
+  var d = leer(), ahora = Date.now(), vivos = d.picks.filter(function(p){ return Date.parse(p.ko) > ahora; });
+  if (!vivos.length) { estado('No hay picks por jugar.'); return; }
+  var b = $('o25-capturar'); b.disabled = true; estado('Capturando ' + vivos.length + ' pick(s)…');
+  try {
+    var ids = []; vivos.forEach(function(p){ if (ids.indexOf(p.ev) < 0) ids.push(p.ev); });
+    var L = await ofertas(ids), ts = new Date().toISOString(), n = 0, mov = 0;
+    d = leer();
+    d.picks.forEach(function(p){
+      if (Date.parse(p.ko) <= ahora) return; var x = L[p.ev]; if (!x) return;
+      if (x.o25) { p.cierre = {c: x.o25, ts: ts}; p.movida = false; n++; } else if (x.visto) { p.movida = true; mov++; }
+    });
+    var ok = guardar(d); pintar();
+    estado('Captura de ' + hora(ts) + ': ' + n + ' cuota(s) de cierre' + (mov ? ', ' + mov + ' sin línea 2.5 ahora' : '') + (ok ? '' : ' · el celular no deja guardar: EXPORTA antes de cerrar'));
+  } catch(e) { estado('Error al capturar: ' + e.message); }
+  b.disabled = false;
+}
+function clv(p){ return p.cierre && p.cierre.c ? p.cuota / p.cierre.c - 1 : null; }
+function pintar(){
+  var d = leer(), ahora = Date.now(), P = d.picks.slice().sort(function(a, b){ return Date.parse(a.ko) - Date.parse(b.ko); });
+  var S = P.filter(function(p){ return p.cumple; }), liq = S.filter(function(p){ return p.goles != null; }), gan = liq.filter(function(p){ return p.goles >= 3; });
+  var conCierre = S.filter(function(p){ return clv(p) != null; }), clvMedio = conCierre.length ? conCierre.reduce(function(a, p){ return a + clv(p); }, 0) / conCierre.length : null;
+  var benef = liq.reduce(function(a, p){ return a + (p.goles >= 3 ? p.cuota - 1 : -1); }, 0), cuotaMedia = liq.length ? liq.reduce(function(a, p){ return a + p.cuota; }, 0) / liq.length : null;
+  function kpi(t, v, s, cls){ return '<div><span>' + t + '</span><b class="' + (cls || '') + '">' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }
+  $('o25-kpis').innerHTML = P.length ? [
+    kpi('Anotados', S.length, (P.length - S.length) + ' de control'),
+    kpi('CLV medio', clvMedio == null ? '—' : pct(clvMedio, true), conCierre.length + ' con cierre', clvMedio == null ? '' : (clvMedio >= 0 ? 'pos' : 'neg')),
+    kpi('Acierto', liq.length ? pct(gan.length / liq.length) : '—', gan.length + '/' + liq.length + ' liquidados'),
+    kpi('Mínimo', cuotaMedia ? pct(1 / cuotaMedia) : '—', 'cuota media ' + f2(cuotaMedia)),
+    kpi('ROI', liq.length ? pct(benef / liq.length, true) : '—', (benef >= 0 ? '+' : '') + benef.toFixed(2) + ' u', liq.length ? (benef >= 0 ? 'pos' : 'neg') : '')
+  ].join('') : '';
+  var filas = P.map(function(p){
+    var v = clv(p), jugado = Date.parse(p.ko) <= ahora;
+    var cierre = p.cierre ? f2(p.cierre.c) + '<div class="liga">' + esc(horaCorta(p.cierre.ts)) + '</div>' : (p.movida ? '<span class="liga">sin línea</span>' : '—');
+    var tag = p.cumple ? '' : ' <span class="chip ch-push">control</span>';
+    var res = p.goles == null ? '' : (p.goles >= 3 ? ' <span class="chip ch-win">ganada</span>' : ' <span class="chip ch-loss">perdida</span>');
+    return '<tr><td><b>' + esc(p.local) + '</b> – ' + esc(p.visitante) + tag + res + '<div class="liga">' + esc(hora(p.ko)) + ' · ' + esc(p.liga) + ' · local ' + f2(p.cl) + ' · 1T ' + f2(p.h15) + (p.copiado ? ' · copiado' : '') + '</div><div class="acciones">' +
+      (jugado ? '<label class="liga">Goles <input class="goles" type="number" inputmode="numeric" min="0" max="20" data-ev="' + esc(p.ev) + '" value="' + (p.goles == null ? '' : p.goles) + '"></label>' : '<span class="liga">por jugar</span>') +
+      ' <button class="mini quitar" data-quitar="' + esc(p.ev) + '" aria-label="Quitar">✕</button></div></td>' +
+      '<td class="num">' + f2(p.cuota) + '</td><td class="num">' + cierre + '</td><td class="num ' + (v == null ? '' : (v >= 0 ? 'pos' : 'neg')) + '">' + (v == null ? '' : pct(v, true)) + '</td></tr>';
+  });
+  $('o25-filas').innerHTML = filas.join('') || '<tr><td colspan="4" class="vacio">Aún no anotas picks. Escanea y toca ＋ Anotar.</td></tr>';
+  var pend = d.picks.filter(function(p){ return p.goles != null && !p.copiado; }).length;
+  $('o25-copiar').textContent = '📋 Copiar terminados (' + pend + ')';
+  $('o25-picks-cuenta').textContent = d.picks.length ? d.picks.length + ' guardado(s) en este celular' : '';
+}
+function estado(t){ $('o25-estado').textContent = t; }
+function tsv(picks){
+  return picks.slice().sort(function(a, b){ return Date.parse(a.ko) - Date.parse(b.ko); }).map(function(p){
+    return [p.local + ' - ' + p.visitante, f2(p.cl), p.h15 == null ? '' : f2(p.h15), f2(p.cuota), p.cierre ? f2(p.cierre.c) : '', p.goles == null ? '' : p.goles, fecha(p.ko), p.liga, 'BetPlay']
+      .map(function(x){ return String(x).replace(/[\t\n\r]/g, ' '); }).join('\t');
+  }).join('\n');
+}
+async function copiar(todos){
+  var d = leer(), sel = d.picks.filter(function(p){ return todos || (p.goles != null && !p.copiado); });
+  if (!sel.length) { estado(todos ? 'No hay picks.' : 'No hay terminados nuevos: escribe los goles primero.'); return; }
+  var texto = tsv(sel), ok = false;
+  try {
+    await Promise.race([navigator.clipboard.writeText(texto), new Promise(function(_, no){ setTimeout(function(){ no(new Error('sin respuesta')); }, 2500); })]);
+    ok = true;
+  } catch(e) {}
+  if (!ok) { $('o25-pegar').hidden = false; $('o25-tsv').value = texto; $('o25-tsv').focus(); $('o25-tsv').select(); }
+  else $('o25-pegar').hidden = true;
+  if (!todos) { d.picks.forEach(function(p){ if (sel.indexOf(p) >= 0) p.copiado = true; }); guardar(d); pintar(); }
+  estado((ok ? 'Copiadas ' : 'Listas para copiar ') + sel.length + ' fila(s). En Registro toca la celda A de la primera fila vacía y pega.');
+}
+function archivo(){
+  var t = new Date(), n = 'over25_betplay_' + t.toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.json';
+  return new File([JSON.stringify({version: 1, sistema: 'over25_local150_1t215', picks: leer().picks}, null, 1)], n, {type: 'application/json'});
+}
+async function exportar(){
+  if (!leer().picks.length) { estado('No hay picks para exportar.'); return; }
+  var f = archivo();
+  if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: f.name}); estado('Compartido: ' + f.name); return; } catch(e) {} }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  estado('Descargado: ' + f.name);
+}
+function borrar(){ if (confirm('¿Borrar todos los picks guardados en este celular? Expórtalos antes.')) { var d = leer(); d.picks = []; guardar(d); pintar(); pintarScan(); estado('Picks borrados.'); } }
+$('o25-escanear').addEventListener('click', escanear);
+$('o25-capturar').addEventListener('click', capturar);
+$('o25-copiar').addEventListener('click', function(){ copiar(false); });
+$('o25-copiar-todo').addEventListener('click', function(){ copiar(true); });
+$('o25-exportar').addEventListener('click', exportar);
+$('o25-borrar').addEventListener('click', borrar);
+$('o25-filas-scan').addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if (b) anotar(+b.dataset.i); });
+$('o25-filas').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-quitar]'); if (!b) return;
+  var d = leer(), p = d.picks.filter(function(x){ return x.ev === b.dataset.quitar; })[0];
+  if (p && confirm('¿Quitar ' + p.local + ' – ' + p.visitante + '?')) { d.picks = d.picks.filter(function(x){ return x !== p; }); guardar(d); pintar(); pintarScan(); }
+});
+$('o25-filas').addEventListener('change', function(e){
+  var i = e.target.closest('input.goles'); if (!i) return;
+  var d = leer(), p = d.picks.filter(function(x){ return x.ev === i.dataset.ev; })[0]; if (!p) return;
+  var v = i.value === '' ? null : Math.max(0, Math.round(+i.value));
+  if (v !== p.goles) { p.goles = v; p.copiado = false; }
+  guardar(d); pintar();
+});
+pintarScan(); pintar();
+})();
+</script></body></html>
