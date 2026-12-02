@@ -47,8 +47,9 @@ textarea{width:100%;min-height:120px;font:12px var(--mono);background:var(--bg);
 <p class="meta">Sistema: <b>local ≤ 1.50</b> y <b>+1.5 goles 1er tiempo ≤ 2.15</b> → Over 2.5 del partido. Filtros fijos: no se tocan durante la prueba.</p>
 
 <section class="pane" id="o25-escaner">
-<h3>1 · Buscar partidos <span class="cuenta" id="o25-ligas-cuenta">11 ligas del video</span></h3>
+<h3>1 · Buscar partidos</h3>
 <p class="meta">Muestra los partidos con local hasta 1.60. Los que cumplen los 2 filtros salen en verde; el resto sirve como grupo de control si lo anotas. Debajo del Over 2.5 está el % de acierto que necesitas a esa cuota solo para no perder.</p>
+<p><label for="o25-ligas">Ligas </label><select id="o25-ligas"><option value="premier" selected>Premier League (prueba)</option><option value="video">Las 11 ligas del video</option></select></p>
 <p><label for="o25-ventana">Partidos de las próximas </label><select id="o25-ventana"><option value="24">24 horas</option><option value="48">48 horas</option><option value="72">72 horas</option><option value="168" selected>7 días</option></select></p>
 <p><button id="o25-escanear" class="boton">🔎 Escanear BetPlay</button></p>
 <p class="meta" id="o25-estado-scan"></p>
@@ -70,6 +71,7 @@ textarea{width:100%;min-height:120px;font:12px var(--mono);background:var(--bg);
 <section class="pane">
 <h3>Cómo leerlo</h3>
 <ul class="reglas meta">
+<li>La Premier no está entre las 11 ligas del video: es una prueba fuera de su backtest. Cumplen pocos partidos por jornada, así que anota también los de local ≤ 1.50 que fallan el 1T (grupo de control).</li>
 <li>El video promete 74,6% de acierto. Ese % solo gana dinero si la cuota media del Over 2.5 pasa de 1.34 (1 ÷ 0.746).</li>
 <li>En partidos con local ≤ 1.50 y 1T +1.5 ≤ 2.15 el mercado ya espera muchos goles, así que el Over 2.5 suele pagar poco. Mira la línea gris bajo cada cuota.</li>
 <li>Con pocos partidos el % de acierto engaña. El CLV medio te dice antes si hay ventaja: si vas sistemáticamente por debajo del cierre, el sistema no le gana al mercado.</li>
@@ -84,6 +86,7 @@ var KP = 'lang=es_CO&market=CO&client_id=2&channel_id=1';
 var KEY = 'over25_betplay_v1';
 var MAX_LOCAL = 1.50, MAX_1T = 2.15, VER_HASTA = 1.60;
 var CR_1X2 = 1001159858, CR_TOTAL = 1001159926, CR_TOTAL_1T = 1001159532;
+var PREMIER = [{ruta: 'england/premier_league', nombre: 'Premier'}];
 var LIGAS = [
   {ruta: 'germany/bundesliga', nombre: 'Alemania'},
   {ruta: 'netherlands/eredivisie', nombre: 'Holanda'},
@@ -111,7 +114,8 @@ function pct(x, signo){ return (signo && x >= 0 ? '+' : '') + (100 * x).toFixed(
 async function json(url){ var r = await fetch(url); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 
 async function rutas(){
-  var faltan = LIGAS.filter(function(l){ return !l.ruta; }), out = LIGAS.filter(function(l){ return l.ruta; }).map(function(l){ return {ruta: l.ruta, nombre: l.nombre}; }), fuera = [];
+  var LISTA = $('o25-ligas').value === 'video' ? LIGAS : PREMIER;
+  var faltan = LISTA.filter(function(l){ return !l.ruta; }), out = LISTA.filter(function(l){ return l.ruta; }).map(function(l){ return {ruta: l.ruta, nombre: l.nombre}; }), fuera = [];
   if (faltan.length) {
     try {
       var g = await json(KB + 'group.json?' + KP), fut = ((g && g.group && g.group.groups) || []).filter(function(x){ return x.termKey === 'football'; })[0];
@@ -285,6 +289,8 @@ async function exportar(){
   estado('Descargado: ' + f.name);
 }
 function borrar(){ if (confirm('¿Borrar todos los picks guardados en este celular? Expórtalos antes.')) { var d = leer(); d.picks = []; guardar(d); pintar(); pintarScan(); estado('Picks borrados.'); } }
+try { var ligaGuardada = localStorage.getItem(KEY + '_ligas'); if (ligaGuardada) $('o25-ligas').value = ligaGuardada; } catch(e) {}
+$('o25-ligas').addEventListener('change', function(){ try { localStorage.setItem(KEY + '_ligas', $('o25-ligas').value); } catch(e) {} });
 $('o25-escanear').addEventListener('click', escanear);
 $('o25-capturar').addEventListener('click', capturar);
 $('o25-copiar').addEventListener('click', function(){ copiar(false); });
